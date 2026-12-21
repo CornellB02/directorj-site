@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work | Director J</title>
+<meta name="description" content="Selected music videos shot and edited by Director J (Cornell Bethea Jr.), Manhattan, NYC.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .head{padding:clamp(120px,18vh,190px) clamp(18px,4vw,48px) clamp(40px,6vw,70px);display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:20px}
+  .head h1{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(90px,18vw,260px);line-height:.8}
+  .head h1 sup{font-family:var(--body);font-size:clamp(14px,1.6vw,20px);font-weight:300;letter-spacing:.1em;vertical-align:top;margin-left:10px;color:var(--muted)}
+  .head p{max-width:330px;font-size:15px;font-weight:300;color:#cfcac1}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,1.2vw,16px);padding:0 clamp(18px,4vw,48px) clamp(80px,10vw,140px)}
+  .tile{position:relative;aspect-ratio:4/5;overflow:hidden;background:#111;cursor:none;isolation:isolate}
+  .tile img,.tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.8,.2,1),opacity .5s ease,filter .5s ease}
+  .tile img{filter:grayscale(.35) brightness(.8)}
+  .tile video{opacity:0}
+  .tile::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.85),rgba(0,0,0,0) 48%);z-index:1;pointer-events:none}
+  .tile.live video{opacity:1}
+  .tile.live img,.tile.live video{transform:scale(1.06)}
+  .tile.live img{filter:none}
+  .meta{position:absolute;z-index:2;left:clamp(14px,1.6vw,22px);right:clamp(14px,1.6vw,22px);bottom:clamp(14px,1.6vw,22px)}
+  .num{font-size:11px;letter-spacing:.3em;color:var(--red);margin-bottom:6px}
+  .artist{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#d6d1c8}
+  .title{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(26px,2.8vw,42px);line-height:1;margin-top:4px}
+  .tile:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+
+  /* custom cursor */
+  .cursor{position:fixed;z-index:60;left:0;top:0;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;letter-spacing:.28em;text-transform:uppercase;pointer-events:none;transform:scale(0);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+  .cursor.on{transform:scale(1)}
+
+  /* full-screen player */
+  .player{position:fixed;inset:0;z-index:80;background:#000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .45s ease}
+  .player.open{opacity:1;pointer-events:auto}
+  .player video{max-width:100vw;max-height:100svh;width:auto;height:100%;object-fit:contain;background:#000}
+  .p-top{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:20px clamp(18px,3vw,36px);background:linear-gradient(rgba(0,0,0,.7),transparent)}
+  .p-info .artist{color:#bdb8af}
+  .p-info .title{font-size:clamp(22px,3vw,36px)}
+  .p-info .credit{font-size:12px;color:var(--muted);margin-top:6px}
+  .p-btn{background:none;border:1px solid rgba(255,255,255,.35);color:#fff;font:inherit;font-size:11px;letter-spacing:.24em;text-transform:uppercase;padding:11px 16px;cursor:pointer;transition:background .3s,color .3s}
+  .p-btn:hover{background:#fff;color:#000}
+  .p-nav{position:absolute;top:50%;z-index:2;transform:translateY(-50%);width:54px;height:54px;border-radius:50%;font-size:18px;padding:0;letter-spacing:0}
+  .p-prev{left:clamp(10px,2vw,30px)} .p-next{right:clamp(10px,2vw,30px)}
+  .p-ig{position:absolute;bottom:22px;right:clamp(18px,3vw,36px);z-index:2;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#bdb8af}
+  .p-ig:hover{color:#fff}
+
+  .back{display:flex;justify-content:center;padding:0 0 clamp(80px,10vw,130px)}
+  footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:26px clamp(18px,4vw,48px);border-top:1px solid var(--line);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+
+  @media (max-width:900px){ .grid{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:520px){
+    .grid{grid-template-columns:1fr}
+    .tile{aspect-ratio:4/5}
+    .p-nav{display:none}
+  }
+  .hom{padding:0 clamp(18px,4vw,48px) clamp(70px,9vw,120px)}
+  .hom-head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:18px;border-top:1px solid #222;padding-top:clamp(40px,6vw,80px);margin-bottom:clamp(22px,3vw,36px)}
+  .hom-head h2{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(48px,9vw,120px);line-height:.9}
+  .hom-head h2 em{font-style:normal;color:var(--red)}
+  .hom-head p{max-width:380px;font-size:15px;font-weight:300;color:#cfcac1}
+  .hom-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,1.2vw,16px)}
+  .hom-card{position:relative;aspect-ratio:4/5;overflow:hidden;background:#111;display:block;isolation:isolate}
+  .hom-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(.35) brightness(.8);transition:transform 1.2s cubic-bezier(.2,.8,.2,1),filter .5s}
+  .hom-card::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.85),rgba(0,0,0,0) 50%);z-index:1}
+  .hom-card:hover img{transform:scale(1.06);filter:none}
+  .hom-card span{position:absolute;left:14px;right:14px;bottom:14px;z-index:2;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+  .hom-card b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(20px,2vw,28px);letter-spacing:.02em;text-transform:uppercase;margin-top:4px}
+  .hom-card span i{font-style:normal;color:var(--red)}
+  .hom-more{margin-top:24px}
+  @media (max-width:900px){ .hom-grid{grid-template-columns:repeat(2,1fr)} }
+  @media (hover:none){ .tile{cursor:pointer} .cursor{display:none} }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="logo" href="index.html">DIRECTOR J</a>
+  <ul>
+    <li><a class="on" href="work.html">Work</a></li>
+    <li><a href="book.html">Book</a></li>
+    <li><a href="index.html#about">About</a></li>
+    <li><a href="index.html#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<header class="head">
+  <h1>Work<sup id="count"></sup></h1>
+  <p>Selected music videos. Move over a video to preview it, then click to watch full screen with sound.</p>
+</header>
+
+<main class="grid" id="grid"></main>
+
+<section class="hom" id="hitormiss">
+  <div class="hom-head">
+    <h2>Hit or <em>Miss</em></h2>
+    <p>My own music show. I run it and I own it. Artists come through for performances, interviews and quick Hit or Miss takes.</p>
+  </div>
+  <div class="hom-grid">
+    <a class="hom-card" href="https://www.instagram.com/p/DgjjL_KhOA0/" target="_blank" rel="noopener"><img src="media/hom/DgjjL_KhOA0.jpg" alt="Hit or Miss: SNS x Jim Jones" loading="lazy"><span><i>Behind the scenes</i><b>SNS x Jim Jones</b></span></a>
+    <a class="hom-card" href="https://www.instagram.com/p/DgyeW2wP_NJ/" target="_blank" rel="noopener"><img src="media/hom/DgyeW2wP_NJ.jpg" alt="Hit or Miss: Hotboy Shaq" loading="lazy"><span><i>Interview</i><b>Hotboy Shaq</b></span></a>
+    <a class="hom-card" href="https://www.instagram.com/p/DdSQ3ZDv2Ud/" target="_blank" rel="noopener"><img src="media/hom/DdSQ3ZDv2Ud.jpg" alt="Hit or Miss: 3rdBaseJiggy" loading="lazy"><span><i>Hit or Miss take</i><b>3rdBaseJiggy</b></span></a>
+    <a class="hom-card" href="https://www.instagram.com/p/DcE7uv6vXJ4/" target="_blank" rel="noopener"><img src="media/hom/DcE7uv6vXJ4.jpg" alt="Hit or Miss: Ao Aliente" loading="lazy"><span><i>Hit or Miss take</i><b>Ao Aliente</b></span></a>
+  </div>
+  <div class="hom-more"><a class="btn" href="https://www.instagram.com/hit.or.miss.music/" target="_blank" rel="noopener">See the full show <span class="arrow">→</span></a></div>
+</section>
+
+<div class="back"><a class="btn red" href="index.html#contact">Work with me <span class="arrow">→</span></a></div>
+
+<footer><span>© <span id="yr"></span> Director J LLC</span><span>Manhattan · New York</span></footer>
+
+<div class="cursor" id="cursor">Play</div>
+
+<div class="player" id="player" role="dialog" aria-modal="true" aria-label="Video player">
+  <div class="p-top">
+    <div class="p-info">
+      <div class="artist" id="pArtist"></div>
+      <div class="title" id="pTitle"></div>
+      <div class="credit" id="pCredit"></div>
+    </div>
+    <button class="p-btn" id="pClose">Close ✕</button>
+  </div>
+  <video id="pVideo" controls playsinline preload="none"></video>
+  <button class="p-btn p-nav p-prev" id="pPrev" aria-label="Previous video">←</button>
+  <button class="p-btn p-nav p-next" id="pNext" aria-label="Next video">→</button>
+  <a class="p-ig" id="pIg" target="_blank" rel="noopener">Watch on Instagram ↗</a>
+</div>
+
+<script>
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  const grid = document.getElementById('grid');
+  const touch = matchMedia('(hover: none)').matches;
+  let items = [];
+
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  // Our own saved copies, used whenever Instagram isn't connected or a link fails.
+  // Full-quality videos live in Cloudflare storage (bucket directorj-videos). While testing on this
+  // computer they play from the local "stream" folder instead.
+  const VIDEO_BASE = /^(localhost|127\.)/.test(location.hostname) ? 'stream/' : 'https://videos.directorjmedia.com/';
+  const V = '?v=11';  // bump this when media files are replaced, so browsers fetch the new ones
+  const local = v => ({ video:'media/full/' + v.file + '.mp4' + V, thumb:'media/thumb/' + v.file + '.jpg' + V, preview:'media/preview/' + v.file + '.mp4' + V });
+  const code = url => (String(url || '').match(/instagram\.com\/(?:[^/]+\/)?(?:reel|reels|p|tv)\/([A-Za-z0-9_-]+)/) || [])[1];
+
+  // Ask the site's private Instagram connection for fresh links (gives up after 2.5 seconds).
+  const igLinks = Promise.race([
+    fetch('/api/instagram').then(r => r.ok ? r.json() : {}).catch(() => ({})),
+    new Promise(r => setTimeout(() => r({}), 2500))
+  ]);
+
+  Promise.all([fetch('videos.json').then(r => r.json()), igLinks]).then(([data, ig]) => {
+    const live = (ig && ig.videos) || {};
+    data.work.forEach(v => { v.ig = live[code(v.instagram)] || null; });
+    // First video stays first; the rest come in a new random order every visit.
+    const [first, ...rest] = data.work;
+    for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
+    items = [first, ...rest];
+    document.getElementById('count').textContent = String(items.length).padStart(2,'0');
+    items.forEach((v, i) => {
+      const t = document.createElement('a');
+      t.className = 'tile reveal';
+      const own = local(v);
+      t.href = v.instagram || own.video;
+      t.dataset.i = i;
+      t.innerHTML =
+        '<img src="' + esc((v.ig && v.ig.thumb) || own.thumb) + '" alt="' + esc(v.artist + (v.title ? ' — ' + v.title : '')) + '" loading="lazy">' +
+        '<video muted loop playsinline preload="none"></video>' +
+        '<div class="meta"><div class="num">' + String(i+1).padStart(2,'0') + '</div>' +
+        '<div class="artist">' + esc(v.artist) + '</div>' +
+        (v.title ? '<div class="title">' + esc(v.title) + '</div>' : '') + '</div>';
+      const img = t.querySelector('img');
+      img.onerror = () => { img.onerror = null; img.src = own.thumb; };
+      const pre = t.querySelector('video');
+      if (v.ig) {
+        // Hover clip straight from Instagram: a 4-second loop from inside the full video.
+        pre.dataset.src = v.ig.video;
+        pre.dataset.from = v.previewAt || '';
+        pre.addEventListener('loadedmetadata', () => {
+          if (pre._fellBack) return;
+          pre._from = +pre.dataset.from || pre.duration * .33;
+          pre.currentTime = pre._from;
+        });
+        pre.addEventListener('timeupdate', () => { if (pre._from != null && (pre.currentTime > pre._from + 4 || pre.currentTime < pre._from - 1)) pre.currentTime = pre._from; });
+        pre.addEventListener('error', () => {
+          if (pre._fellBack) return;
+          pre._fellBack = true; pre._from = null; pre.src = own.preview;
+          if (t.classList.contains('want')) pre.play().then(() => t.classList.add('live')).catch(() => {});
+        });
+      } else {
+        pre.dataset.src = own.preview;
+      }
+      grid.appendChild(t);
+    });
+    setupTiles();
+  });
+
+  function startPreview(tile){
+    const v = tile.querySelector('video');
+    tile.classList.add('want');
+    if (!v.getAttribute('src')) v.src = v.dataset.src;
+    v.play().then(() => { if (tile.classList.contains('want')) tile.classList.add('live'); }).catch(() => {});
+  }
+  function stopPreview(tile){
+    tile.classList.remove('live', 'want');
+    tile.querySelector('video').pause();
+  }
+
+  function setupTiles(){
+    const tiles = [...grid.querySelectorAll('.tile')];
+
+    // Fade tiles in as you scroll.
+    const rev = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); rev.unobserve(e.target); } }), { threshold:.15 });
+    tiles.forEach((t,i) => { t.style.transitionDelay = (i % 3) * 0.08 + 's'; rev.observe(t); });
+
+    if (touch) {
+      // Phones: the clip plays by itself when its tile is in the middle of the screen.
+      const mid = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? startPreview(e.target) : stopPreview(e.target)), { rootMargin:'-35% 0px -35% 0px' });
+      tiles.forEach(t => mid.observe(t));
+    } else {
+      tiles.forEach(t => {
+        t.addEventListener('mouseenter', () => { startPreview(t); cursor.classList.add('on'); });
+        t.addEventListener('mouseleave', () => { stopPreview(t); cursor.classList.remove('on'); });
+      });
+    }
+    tiles.forEach(t => t.addEventListener('click', e => { e.preventDefault(); openPlayer(+t.dataset.i); }));
+  }
+
+  // Red "PLAY" cursor that follows the mouse.
+  const cursor = document.getElementById('cursor');
+  let cx = 0, cy = 0, tx = 0, ty = 0;
+  addEventListener('mousemove', e => { tx = e.clientX; ty = e.clientY; });
+  (function loop(){ cx += (tx - cx) * .2; cy += (ty - cy) * .2; cursor.style.left = cx + 'px'; cursor.style.top = cy + 'px'; requestAnimationFrame(loop); })();
+
+  // Full-screen player.
+  const player = document.getElementById('player'), pv = document.getElementById('pVideo');
+  let cur = 0;
+  function openPlayer(i){
+    cur = (i + items.length) % items.length;
+    const v = items[cur];
+    document.getElementById('pArtist').textContent = v.artist;
+    document.getElementById('pTitle').textContent = v.title || '';
+    document.getElementById('pCredit').textContent = v.credit;
+    const pIg = document.getElementById('pIg');
+    pIg.href = v.instagram || '#'; pIg.hidden = !v.instagram;
+    const own = local(v);
+    // Best quality first: our 4K stream, then the 1080p backup, then the Instagram / saved copy.
+    const sources = [];
+    if (v.stream) sources.push(VIDEO_BASE + v.stream + '-2160.mp4', VIDEO_BASE + v.stream + '-1080.mp4');
+    sources.push(v.ig ? v.ig.video : own.video);
+    if (v.ig) sources.push(own.video);
+    playSources(sources);
+    pv.poster = (v.ig && v.ig.thumb) || own.thumb;
+    player.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    cursor.classList.remove('on');
+  }
+
+  // Plays the first source; moves to the next one only if it fails, or keeps stalling
+  // (more than 8 seconds of buffering in the first 30 seconds), picking up at the same moment.
+  let watch = null;
+  function playSources(list, at){
+    clearInterval(watch);
+    const [src, ...rest] = list;
+    let stalledMs = 0, waitStart = 0, started = Date.now();
+    pv.onerror = rest.length ? () => playSources(rest, pv.currentTime) : null;
+    pv.onwaiting = () => { waitStart = Date.now(); };
+    pv.onplaying = () => { if (waitStart) stalledMs += Date.now() - waitStart; waitStart = 0; };
+    pv.src = src;
+    if (at) pv.addEventListener('loadedmetadata', () => { pv.currentTime = at; }, { once: true });
+    pv.play().catch(() => {});
+    if (!rest.length) return;
+    watch = setInterval(() => {
+      if (!player.classList.contains('open')) return clearInterval(watch);
+      const buffering = stalledMs + (waitStart ? Date.now() - waitStart : 0);
+      if (Date.now() - started > 30000) return clearInterval(watch);
+      if (buffering > 8000 || (pv.readyState < 2 && Date.now() - started > 12000)) {
+        clearInterval(watch);
+        playSources(rest, pv.currentTime);
+      }
+    }, 1000);
+  }
+  function closePlayer(){
+    player.classList.remove('open');
+    document.body.style.overflow = '';
+    pv.pause();
+    clearInterval(watch);
+    setTimeout(() => { if (!player.classList.contains('open')) pv.removeAttribute('src'); }, 500);
+  }
+  document.getElementById('pClose').onclick = closePlayer;
+  document.getElementById('pPrev').onclick = () => openPlayer(cur - 1);
+  document.getElementById('pNext').onclick = () => openPlayer(cur + 1);
+  player.addEventListener('click', e => { if (e.target === player) closePlayer(); });
+  addEventListener('keydown', e => {
+    if (!player.classList.contains('open')) return;
+    if (e.key === 'Escape') closePlayer();
+    if (e.key === 'ArrowRight') openPlayer(cur + 1);
+    if (e.key === 'ArrowLeft') openPlayer(cur - 1);
+  });
+</script>
+</body>
+</html>

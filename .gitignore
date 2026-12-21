@@ -1,0 +1,9 @@
+footage/
+stream/
+dns-backup/
+functions/
+media/full/
+SETUP-INSTAGRAM.md
+rangeserver.cjs
+.claude/
+*.env

@@ -1,0 +1,20 @@
+{
+  "hero": {
+    "video": "media/hero-mudd.mp4",
+    "poster": "media/hero-mudd.jpg",
+    "label": "G Herbo — Mudd"
+  },
+  "note": "The first video always shows first. The rest are shuffled every time the page loads. Videos play straight from Instagram once it is connected (see SETUP-INSTAGRAM.md); our saved copies in media/ are the backup. previewAt = second the hover clip starts at.",
+  "work": [
+    { "file": "00-mudd", "stream": "00-mudd", "artist": "G Herbo",            "title": "Mudd",           "credit": "Music video", "instagram": "https://www.instagram.com/nolimitherbo/reel/Dgch56Cvi4V/" },
+    { "file": "02-no-apologies", "stream": "02-no-apologies", "artist": "SNS ft. Jim Jones & Maino", "title": "No Apologies", "credit": "Music video", "instagram": "https://www.instagram.com/p/DRhzThkkXZJ/" },
+    { "file": "03-homerun", "stream": "03-homerun", "artist": "DJ Kanai, TJ Brown & Jaewon", "title": "Homerun", "credit": "Music video", "instagram": "https://www.instagram.com/reel/Dcw5ZYUvIRK/" },
+    { "file": "04-bucks-house", "stream": "04-bucks-house", "artist": "Neek Bucks", "title": "Bucks House", "credit": "Music video", "instagram": "https://www.instagram.com/reel/Demm3OLRMd2/" },
+    { "file": "05-ao-home-or-nah", "stream": "05-ao-home-or-nah", "artist": "Ao Aliente", "title": "Home or Nah", "credit": "Music video", "instagram": "https://www.instagram.com/ao.aliente/reel/DWRt39OiUrK/" },
+    { "file": "07-rockstar-slim-poppa", "stream": "07-rockstar-slim-poppa", "artist": "Pyrex P",         "title": "Rockstar x Slim Poppa", "credit": "Music video", "instagram": "https://www.instagram.com/reel/DfaaaOgPudT/" },
+    { "file": "09-yes-indeed", "stream": "09-yes-indeed", "artist": "Yung Bizzle",        "title": "Yes Indeed",     "credit": "Music video", "instagram": "https://www.instagram.com/reel/DTs0o-REaW1/" },
+    { "file": "10-city-of-ny", "stream": "10-city-of-ny", "artist": "YK Dee",             "title": "City of NY",     "credit": "Music video", "instagram": "https://www.instagram.com/reel/DRaxbB9DUOf/" },
+    { "file": "11-home-or-nah-remix", "stream": "11-home-or-nah-remix", "artist": "Ao Aliente ft. Neek Bucks", "title": "Home or Nah (Remix)", "credit": "Music video", "instagram": "https://www.instagram.com/director__j/reel/DT9JW02ALnj/" },
+    { "file": "12-whats-the-vibez", "stream": "12-whats-the-vibez", "artist": "Ron-E & Capella Grey", "title": "What's the Vibez", "credit": "Music video", "instagram": "https://www.instagram.com/itsron.e/reel/DaDiSHwOtID/" }
+  ]
+}
