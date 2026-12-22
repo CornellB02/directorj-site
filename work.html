@@ -58,21 +58,25 @@
     .tile{aspect-ratio:4/5}
     .p-nav{display:none}
   }
-  .hom{padding:0 clamp(18px,4vw,48px) clamp(70px,9vw,120px)}
-  .hom-head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:18px;border-top:1px solid #222;padding-top:clamp(40px,6vw,80px);margin-bottom:clamp(22px,3vw,36px)}
-  .hom-head h2{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(48px,9vw,120px);line-height:.9}
-  .hom-head h2 em{font-style:normal;color:var(--red)}
-  .hom-head p{max-width:380px;font-size:15px;font-weight:300;color:#cfcac1}
-  .hom-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,1.2vw,16px)}
-  .hom-card{position:relative;aspect-ratio:4/5;overflow:hidden;background:#111;display:block;isolation:isolate}
-  .hom-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(.35) brightness(.8);transition:transform 1.2s cubic-bezier(.2,.8,.2,1),filter .5s}
-  .hom-card::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.85),rgba(0,0,0,0) 50%);z-index:1}
-  .hom-card:hover img{transform:scale(1.06);filter:none}
-  .hom-card span{position:absolute;left:14px;right:14px;bottom:14px;z-index:2;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
-  .hom-card b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(20px,2vw,28px);letter-spacing:.02em;text-transform:uppercase;margin-top:4px}
-  .hom-card span i{font-style:normal;color:var(--red)}
-  .hom-more{margin-top:24px}
-  @media (max-width:900px){ .hom-grid{grid-template-columns:repeat(2,1fr)} }
+  .hom{margin:0 clamp(18px,4vw,48px);padding:clamp(48px,6vw,84px) 0 clamp(70px,9vw,120px);border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(240px,.8fr) 1fr 1fr;gap:clamp(20px,2.6vw,40px)}
+  .hom h2{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(40px,4.2vw,64px);line-height:.95}
+  .hom .tagline{margin-top:14px;font-size:18px;font-weight:400;color:var(--text)}
+  .hom .about{margin-top:14px;text-wrap:pretty;font-size:15px;font-weight:300;color:#cfcac1;max-width:42ch}
+  .hom .credit{margin-top:14px;font-size:14px;font-weight:300;color:var(--muted);max-width:42ch}
+  .hom .links{margin-top:26px;display:flex;flex-wrap:wrap;gap:8px 24px;font-size:14px}
+  .hom .links a{border-bottom:1px solid rgba(255,255,255,.35);padding:6px 0 4px;transition:border-color .3s}
+  .hom .links a:hover{border-color:var(--red)}
+  .hom .stack{display:grid;gap:clamp(20px,2.4vw,32px)}
+  .hom .part{display:flex;flex-direction:column}
+  .hom .part .clip{position:relative;overflow:hidden;background:#111;aspect-ratio:16/9}
+  .hom .part.tall .clip{flex:1;aspect-ratio:auto;min-height:420px}
+  .hom .part video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .hom .part.tall video{object-position:50% 40%}
+  .hom .part h3{margin-top:14px;font-size:16px;font-weight:500}
+  .hom .part p{margin-top:4px;font-size:15px;font-weight:300;color:#cfcac1;max-width:46ch}
+  .hom .part:focus-visible{outline:2px solid var(--red);outline-offset:6px}
+  @media (max-width:1100px){ .hom{grid-template-columns:1fr 1fr} .hom .intro-text{grid-column:1/-1} }
+  @media (max-width:640px){ .hom{grid-template-columns:1fr;gap:32px} .hom .part.tall .clip{flex:none;aspect-ratio:4/5;min-height:0} .hom .stack{gap:32px} }
   @media (hover:none){ .tile{cursor:pointer} .cursor{display:none} }
 </style>
 </head>
@@ -96,17 +100,33 @@
 <main class="grid" id="grid"></main>
 
 <section class="hom" id="hitormiss">
-  <div class="hom-head">
-    <h2>Hit or <em>Miss</em></h2>
-    <p>My own music show. I run it and I own it. Artists come through for performances, interviews and quick Hit or Miss takes.</p>
+  <div class="intro-text">
+    <h2>Hit or Miss</h2>
+    <p class="tagline">Music meets batting cages.</p>
+    <p class="about">I put a stage inside a batting cage. My team and I bring artists in to perform, sit down for a real conversation, and then we hand them a bat.</p>
+    <p class="credit">Created and run by Director J, with a dedicated team behind every episode.</p>
+    <div class="links">
+      <a href="https://www.instagram.com/hit.or.miss.music/" target="_blank" rel="noopener">Instagram ↗</a>
+      <a href="https://www.youtube.com/@HitOrMissMusic" target="_blank" rel="noopener">Full interviews on YouTube ↗</a>
+    </div>
   </div>
-  <div class="hom-grid">
-    <a class="hom-card" href="https://www.instagram.com/p/DgjjL_KhOA0/" target="_blank" rel="noopener"><img src="media/hom/DgjjL_KhOA0.jpg" alt="Hit or Miss: SNS x Jim Jones" loading="lazy"><span><i>Behind the scenes</i><b>SNS x Jim Jones</b></span></a>
-    <a class="hom-card" href="https://www.instagram.com/p/DgyeW2wP_NJ/" target="_blank" rel="noopener"><img src="media/hom/DgyeW2wP_NJ.jpg" alt="Hit or Miss: Hotboy Shaq" loading="lazy"><span><i>Interview</i><b>Hotboy Shaq</b></span></a>
-    <a class="hom-card" href="https://www.instagram.com/p/DdSQ3ZDv2Ud/" target="_blank" rel="noopener"><img src="media/hom/DdSQ3ZDv2Ud.jpg" alt="Hit or Miss: 3rdBaseJiggy" loading="lazy"><span><i>Hit or Miss take</i><b>3rdBaseJiggy</b></span></a>
-    <a class="hom-card" href="https://www.instagram.com/p/DcE7uv6vXJ4/" target="_blank" rel="noopener"><img src="media/hom/DcE7uv6vXJ4.jpg" alt="Hit or Miss: Ao Aliente" loading="lazy"><span><i>Hit or Miss take</i><b>Ao Aliente</b></span></a>
+  <a class="part tall" href="https://www.instagram.com/p/DdFT-TSv9v2/" target="_blank" rel="noopener">
+      <span class="clip"><video muted loop playsinline preload="none" poster="media/hom/performance.jpg" src="media/hom/performance.mp4" aria-label="3rdBaseJiggy performing at home plate under the Hit or Miss neon sign"></video></span>
+      <h3>Mic Performances</h3>
+      <p>One artist, one song, one mic at home plate.</p>
+    </a>
+  <div class="stack">
+    <a class="part" href="https://www.instagram.com/p/DgyeW2wP_NJ/" target="_blank" rel="noopener">
+      <span class="clip"><video muted loop playsinline preload="none" poster="media/hom/interview.jpg" src="media/hom/interview.mp4" aria-label="Hotboy Shaq being interviewed"></video></span>
+      <h3>Interviews</h3>
+      <p>Where they come from, what drives them, and what people don’t know yet.</p>
+    </a>
+    <a class="part" href="https://www.instagram.com/p/DcuJFlpvdxf/" target="_blank" rel="noopener">
+      <span class="clip"><video muted loop playsinline preload="none" poster="media/hom/trivia.jpg" src="media/hom/trivia.mp4" aria-label="Hercleez calling topics and swinging a bat while the score is kept"></video></span>
+      <h3>Interactive Trivia</h3>
+      <p>We name a topic. They call it a hit or a miss, then swing at the ball. Five topics, and we keep score.</p>
+    </a>
   </div>
-  <div class="hom-more"><a class="btn" href="https://www.instagram.com/hit.or.miss.music/" target="_blank" rel="noopener">See the full show <span class="arrow">→</span></a></div>
 </section>
 
 <div class="back"><a class="btn red" href="index.html#contact">Work with me <span class="arrow">→</span></a></div>
@@ -300,6 +320,13 @@
     if (e.key === 'ArrowRight') openPlayer(cur + 1);
     if (e.key === 'ArrowLeft') openPlayer(cur - 1);
   });
+</script>
+<script>
+  // Hit or Miss clips play silently only while they are on screen.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const homClips = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause()), { threshold:.25 });
+    document.querySelectorAll('.hom video').forEach(v => homClips.observe(v));
+  }
 </script>
 </body>
 </html>
