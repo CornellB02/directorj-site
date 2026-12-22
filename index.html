@@ -161,6 +161,7 @@
 
 <footer><span>© <span id="yr"></span> Director J LLC</span><span>Manhattan · New York</span></footer>
 
+<script src="hero-player.js?v=1"></script>
 <script>
   document.getElementById('yr').textContent = new Date().getFullYear();
 
@@ -174,8 +175,8 @@
   }
 
   // Sound off: the background video starts right away. Some phones (iPhone Low Power Mode, data savers)
-  // refuse to start any video until a tap. Those get the same video as short moving-picture pieces, played
-  // back to back. Each piece is fully loaded before it shows, and the next one loads while it plays.
+  // refuse to start any video until a tap. Those get a light copy of the same video drawn frame by frame
+  // (hero-player.js). Older phones that can't do that get it as short moving-picture pieces, back to back.
   const bg = document.getElementById('bg'), still = document.getElementById('bgStill');
   const bgs = document.getElementById('bgSound'), sBtn = document.getElementById('sound'), sLabel = document.getElementById('soundLabel');
   const soundIsOn = () => sBtn.classList.contains('on');
@@ -187,7 +188,7 @@
     files: [], run: 0, on: false,
     get(i){
       const shape = matchMedia('(max-aspect-ratio: 2/3)').matches ? 'phone' : 'wide';
-      return this.files[i] ||= fetch(`media/hero-pieces/${shape}-${i + 1}.webp?v=1`)
+      return this.files[i] ||= fetch(`media/hero-pieces/${shape}-${i + 1}.webp?v=2`)
         .then(r => { if (!r.ok) throw r.status; return r.blob(); })
         .catch(e => { this.files[i] = null; throw e; });
     },
@@ -221,18 +222,33 @@
     }
   };
 
+  // The backup for phones that block video: drawn frames first, moving-picture pieces if those can't run.
+  const backup = {
+    on: false, player: null,
+    start(){
+      if (this.on) return;
+      this.on = true;
+      if (window.HeroPlayer && HeroPlayer.supported && this.player !== 'failed') {
+        const shape = matchMedia('(max-aspect-ratio: 2/3)').matches ? 'phone' : 'wide';
+        this.player ||= new HeroPlayer(`media/hero-pieces/${shape}.bin?v=1`, still, () => { this.player = 'failed'; if (this.on) pieces.start(); });
+        this.player.start();
+      } else pieces.start();
+    },
+    stop(){ this.on = false; this.player?.stop?.(); pieces.stop(); }
+  };
+
   function startBg(tapped){
-    if (soundIsOn() || !bg.paused || (pieces.on && !tapped)) return;
+    if (soundIsOn() || !bg.paused || (backup.on && !tapped)) return;
     if (!bg.querySelector('source')) { bg.append(...bgSources); bg.load(); }
     const p = bg.play();
     if (p) p.catch(e => {
       if (e.name !== 'NotAllowedError' || soundIsOn()) return;
       bg.classList.remove('playing');
       bgSources.forEach(x => x.remove()); bg.load();   // don't download the video and the pieces together
-      pieces.start();
+      backup.start();
     });
   }
-  bg.addEventListener('playing', () => { bg.classList.add('playing'); pieces.stop(); });
+  bg.addEventListener('playing', () => { bg.classList.add('playing'); backup.stop(); });
   startBg();
   // Pick it back up after switching apps, going back a page, or on the first tap.
   addEventListener('pageshow', () => startBg());
@@ -244,7 +260,7 @@
     if (!bgs.getAttribute('src')) bgs.src = 'media/hero-mudd-sound.mp4?v=1';
     bgs.currentTime = 0; bgs.muted = false;
     bgs.play().then(() => {
-      bgs.style.opacity = 1; bg.pause(); pieces.stop();
+      bgs.style.opacity = 1; bg.pause(); backup.stop();
       sBtn.classList.add('on'); sBtn.setAttribute('aria-pressed','true'); sLabel.textContent = 'Sound off';
     }).catch(() => {});
   }
@@ -255,6 +271,20 @@
   }
   sBtn.addEventListener('click', () => soundIsOn() ? soundOff() : soundOn());
   bgs.addEventListener('ended', soundOff);   // after 45 seconds, back to the silent loop
+
+  // directorjmedia.com/?check shows small numbers on screen, for finding out why a phone isn't smooth.
+  if (/[?&]check\b/.test(location.search)) {
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;left:10px;top:130px;z-index:99;background:#000c;color:#fff;font:12px/1.5 monospace;padding:8px 10px;white-space:pre';
+    document.body.append(box);
+    let screen = 0, last = 0;
+    const count = () => { screen++; requestAnimationFrame(count); }; count();
+    setInterval(() => {
+      const p = backup.player?.stats, mode = soundIsOn() ? 'sound video' : !bg.paused ? 'normal video' : pieces.on ? 'pieces' : backup.on ? 'light video' : 'photo';
+      box.textContent = `playing: ${mode}\nscreen: ${screen}/sec` + (p ? `\nframes: ${p.drawn - last}/sec\nskipped: ${p.late}  waits: ${p.waits}\nrestarts: ${p.restarts}\ndata: ${p.mbps.toFixed(1)} Mbps` : '');
+      screen = 0; last = p ? p.drawn : 0;
+    }, 1000);
+  }
 
   // Count-up on the stats, fade-in as sections scroll into view.
   const io = new IntersectionObserver(es => es.forEach(e => {
