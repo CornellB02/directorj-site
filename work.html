@@ -150,6 +150,7 @@
   <a class="p-ig" id="pIg" target="_blank" rel="noopener">Watch on Instagram ↗</a>
 </div>
 
+<script src="stats.js?v=1"></script>
 <script>
   document.getElementById('yr').textContent = new Date().getFullYear();
   const grid = document.getElementById('grid');
@@ -258,6 +259,7 @@
   // Full-screen player.
   const player = document.getElementById('player'), pv = document.getElementById('pVideo');
   let cur = 0;
+  if (window.djCountViews) djCountViews(pv, () => items[cur].file);   // private view counter (stats.js)
   function openPlayer(i){
     cur = (i + items.length) % items.length;
     const v = items[cur];
