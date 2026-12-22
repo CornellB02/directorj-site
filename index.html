@@ -21,8 +21,9 @@
   /* full-screen hero */
   .hero{position:relative;height:100svh;min-height:560px;overflow:hidden;background:#000}
   .hero video,.hero .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .hero video{opacity:0;transition:opacity 1.2s ease;transform:scale(1.04);animation:drift 30s ease-in-out infinite alternate}
+  .hero video{opacity:.001;transition:opacity .35s ease;transform:scale(1.04);animation:drift 30s ease-in-out infinite alternate}
   .hero video.playing{opacity:1}
+  .hero video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
   @keyframes drift{to{transform:scale(1.12)}}
   .hero::after{content:"";position:absolute;inset:0;background:
       linear-gradient(to top,rgba(0,0,0,.88) 0%,rgba(0,0,0,.35) 38%,rgba(0,0,0,.15) 60%,rgba(0,0,0,.55) 100%)}
@@ -107,8 +108,10 @@
 </nav>
 
 <header class="hero">
-  <img class="poster" src="media/hero-mudd.jpg?v=4k" alt="">
-  <video id="bg" muted loop playsinline preload="auto" poster="media/hero-mudd.jpg?v=4k">
+  <img class="poster" id="bgStill" src="media/hero-mudd.jpg?v=4k" alt="">
+  <!-- Upright phones get their own version, cut to their shape from the 4K master. -->
+  <video id="bg" autoplay muted loop playsinline preload="auto">
+    <source src="media/hero-mudd-phone.mp4?v=1" type="video/mp4" media="(max-aspect-ratio: 2/3)">
     <source src="media/hero-mudd.mp4?v=4k" type="video/mp4">
   </video>
   <!-- With sound: the first 45 seconds of the real video, so the lyrics stay in sync. -->
@@ -170,12 +173,28 @@
     setTimeout(() => intro.remove(), 3200);
   }
 
-  // Background video fades in once it's actually playing.
-  const bg = document.getElementById('bg');
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    bg.addEventListener('playing', () => bg.classList.add('playing'), { once:true });
-    bg.play().catch(() => {});
+  // Background video starts right away. Some phones (iPhone Low Power Mode, data savers) refuse to
+  // start any video until a tap, so those get the same clip as a moving picture instead.
+  const bg = document.getElementById('bg'), still = document.getElementById('bgStill');
+  bg.muted = true;
+  function movingPicture(){
+    if (document.getElementById('bgMoving') || bg.classList.contains('playing')) return;
+    const m = still.cloneNode();   // sits on top of the still photo, so there is never a blank moment
+    m.id = 'bgMoving';
+    still.after(m);
+    m.src = matchMedia('(max-aspect-ratio: 2/3)').matches ? 'media/hero-mudd-phone.webp?v=1' : 'media/hero-mudd-wide.webp?v=1';
   }
+  function startBg(){
+    if (!bg.paused || document.getElementById('sound').classList.contains('on')) return;
+    const p = bg.play();
+    if (p) p.catch(e => { if (e.name === 'NotAllowedError') movingPicture(); });
+  }
+  bg.addEventListener('playing', () => bg.classList.add('playing'));
+  startBg();
+  // Pick it back up after switching apps, going back a page, or on the first touch.
+  addEventListener('pageshow', startBg);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) startBg(); });
+  ['touchend','click'].forEach(t => document.addEventListener(t, e => { if (!e.target.closest('#sound')) startBg(); }, { passive:true }));
 
   // Sound on/off: visitors choose whether to hear Mudd. Browsers only allow sound after a tap.
   const bgs = document.getElementById('bgSound'), sBtn = document.getElementById('sound'), sLabel = document.getElementById('soundLabel');
