@@ -18,10 +18,20 @@
 
   const api = local ? store.get('djTest') : 'https://directorj-stats.booking-email.workers.dev/hit';   // never counts while testing on this computer
   const off = !api || store.get('djMe');
-  const send = (kind, id) => {
-    const body = JSON.stringify({ kind, id });
+  const send = (kind, id, first) => {
+    const body = JSON.stringify({ kind, id, first });
     if (!(navigator.sendBeacon && navigator.sendBeacon(api, body))) fetch(api, { method:'POST', body, keepalive:true, mode:'no-cors' }).catch(() => {});
   };
+
+  // For unique visitors: which of these is this browser's first visit in? d = today, w = this week, m = this month, a = ever.
+  function firsts(){
+    const day = new Intl.DateTimeFormat('en-CA', { timeZone:'America/New_York' }).format(Date.now()), d = new Date(day + 'T12:00:00Z');
+    const now = { d:day, w:new Date(d - d.getUTCDay() * 864e5).toISOString().slice(0, 10), m:day.slice(0, 7), a:'1' };
+    let had = {};
+    try { had = JSON.parse(store.get('djFirst')) || {}; } catch (e) {}
+    store.set('djFirst', JSON.stringify(now));
+    return Object.keys(now).filter(k => had[k] !== now[k]).join('');
+  }
 
   // A visit ends after 30 minutes of nothing happening.
   let visit = { t:0, seen:[] };
@@ -30,7 +40,7 @@
     const isNew = Date.now() - visit.t > 30 * 60000;
     visit = { t: Date.now(), seen: isNew ? [] : visit.seen };
     store.set('djVisit', JSON.stringify(visit));
-    if (isNew) send('visit');
+    if (isNew) send('visit', undefined, firsts());
   }
 
   // Counts a view once a video has really played for 3 seconds, once per visit.
